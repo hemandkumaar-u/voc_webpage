@@ -24,6 +24,12 @@ export async function generateApplicationId(date = new Date()): Promise<string> 
   return `VOC-APP-${year}-${String(seq).padStart(4, '0')}`;
 }
 
+export async function generateDevApplicationId(date = new Date()): Promise<string> {
+  const year = date.getFullYear();
+  const seq = await nextSequence(`dev_application_${year}`);
+  return `VOC-DEV-${year}-${String(seq).padStart(4, '0')}`;
+}
+
 export async function generateScoutId(
   role: UserRole = 'scout_guide',
   date = new Date(),

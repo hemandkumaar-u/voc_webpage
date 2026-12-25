@@ -244,7 +244,7 @@ function clearSessionCookie(res: Response): void {
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const input = req.body as z.infer<typeof registerSchema>;
 
-  const existing = await User.findOne({ email: input.email });
+  const existing = await User.findOne({ email: { $eq: String(input.email).toLowerCase() } });
   if (existing) {
     throw ApiError.conflict('An account with this email already exists');
   }
@@ -294,12 +294,12 @@ export const login = asyncHandler(async (req: Request, res: Response) => {
   const { scoutId, email, identifier, password, role } = req.body as z.infer<typeof loginSchema>;
 
   const lookupQuery = email
-    ? { email: email.toLowerCase() }
+    ? { email: { $eq: String(email).toLowerCase() } }
     : scoutId
-      ? { scoutId: scoutId.toUpperCase() }
+      ? { scoutId: { $eq: String(scoutId).toUpperCase() } }
       : identifier!.includes('@')
-        ? { email: identifier!.toLowerCase() }
-        : { scoutId: identifier!.toUpperCase() };
+        ? { email: { $eq: String(identifier!).toLowerCase() } }
+        : { scoutId: { $eq: String(identifier!).toUpperCase() } };
 
   const user = await User.findOne(lookupQuery).select('+password');
   if (!user) {

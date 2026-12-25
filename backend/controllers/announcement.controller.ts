@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { Announcement } from '../models/announcement.model';
 import { ApiError } from '../utils/apiError.util';
@@ -60,9 +61,23 @@ export const createAnnouncement = asyncHandler(async (req: Request, res: Respons
 
 export const updateAnnouncement = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid announcement ID');
+  }
+  const input = req.body as z.infer<typeof updateAnnouncementSchema>;
+  const setFields: Record<string, unknown> = {};
+  if (input.title !== undefined) setFields.title = String(input.title);
+  if (input.message !== undefined) setFields.message = String(input.message);
+  if (input.priority !== undefined) setFields.priority = String(input.priority);
+  if (input.section !== undefined) setFields.section = String(input.section);
+  if (input.linkUrl !== undefined) setFields.linkUrl = String(input.linkUrl);
+  if (input.isActive !== undefined) setFields.isActive = Boolean(input.isActive);
+  if (input.startsAt !== undefined) setFields.startsAt = input.startsAt;
+  if (input.expiresAt !== undefined) setFields.expiresAt = input.expiresAt;
+
   const announcement = await Announcement.findByIdAndUpdate(
     id,
-    req.body as z.infer<typeof updateAnnouncementSchema>,
+    { $set: setFields },
     { returnDocument: 'after', runValidators: true },
   );
 

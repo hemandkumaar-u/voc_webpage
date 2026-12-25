@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { uploadBufferToCloudinary } from '../helper/cloudinary.helper';
 import { TEAM_CATEGORIES, TeamCategory, TeamMember } from '../models/teamMember.model';
@@ -170,17 +171,42 @@ export const createTeamMember = asyncHandler(async (req: Request, res: Response)
 
 export const updateTeamMember = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid team member ID');
+  }
   const input = req.body as z.infer<typeof updateTeamMemberSchema>;
-  const updates = normalizeTeamFields(input);
+  const normalized = normalizeTeamFields(input);
+  const setFields: Record<string, unknown> = {};
+
+  if (normalized.name !== undefined) setFields.name = String(normalized.name);
+  if (normalized.role !== undefined) setFields.role = String(normalized.role);
+  if (Array.isArray(normalized.roles)) setFields.roles = normalized.roles.map(String);
+  if (normalized.group !== undefined) setFields.group = String(normalized.group);
+  if (normalized.category !== undefined) setFields.category = String(normalized.category);
+  if (Array.isArray(normalized.categories)) {
+    setFields.categories = normalized.categories.map(String);
+  }
+  if (normalized.scoutRankOrBatch !== undefined) {
+    setFields.scoutRankOrBatch = String(normalized.scoutRankOrBatch);
+  }
+  if (normalized.photoUrl !== undefined) setFields.photoUrl = String(normalized.photoUrl);
+  if (normalized.contributions !== undefined) {
+    setFields.contributions = String(normalized.contributions);
+  }
+  if (normalized.githubUrl !== undefined) setFields.githubUrl = String(normalized.githubUrl);
+  if (normalized.linkedinUrl !== undefined) setFields.linkedinUrl = String(normalized.linkedinUrl);
+  if (normalized.behanceUrl !== undefined) setFields.behanceUrl = String(normalized.behanceUrl);
+  if (normalized.order !== undefined) setFields.order = Number(normalized.order);
+  if (normalized.isActive !== undefined) setFields.isActive = Boolean(normalized.isActive);
 
   if (req.file) {
     const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'team', 'image');
-    updates.photoUrl = uploaded.url;
+    setFields.photoUrl = uploaded.url;
   }
 
-  const updateOp: Record<string, unknown> = { $set: updates };
-  if (Array.isArray(updates.categories) && updates.categories.length === 0) {
-    delete updates.category;
+  const updateOp: Record<string, unknown> = { $set: setFields };
+  if (Array.isArray(setFields.categories) && setFields.categories.length === 0) {
+    delete setFields.category;
     updateOp.$unset = { category: 1 };
   }
 

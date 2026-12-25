@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { buildPaginationMeta, parsePagination } from '../helper/pagination.helper';
 import { normalizeRole, normalizeUnit } from '../middleware/role.middleware';
@@ -86,7 +87,11 @@ export const getRoster = asyncHandler(async (req: Request, res: Response) => {
     filter.isActive = req.query.isActive === 'true';
   }
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
-    const regex = new RegExp(req.query.search.trim(), 'i');
+    const safeSearch = req.query.search
+      .trim()
+      .slice(0, 100)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(safeSearch, 'i');
     filter.$or = [{ name: regex }, { email: regex }, { scoutId: regex }];
   }
 
@@ -110,6 +115,9 @@ export const getRoster = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateUserStatus = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid user ID');
+  }
   const { isActive } = req.body as z.infer<typeof updateUserStatusSchema>;
 
   if (req.user?.userId === id && !isActive) {
@@ -118,7 +126,7 @@ export const updateUserStatus = asyncHandler(async (req: Request, res: Response)
 
   const user = await User.findByIdAndUpdate(
     id,
-    { isActive },
+    { $set: { isActive: Boolean(isActive) } },
     { returnDocument: 'after' },
   );
 
@@ -131,6 +139,9 @@ export const updateUserStatus = asyncHandler(async (req: Request, res: Response)
 
 export const updateUserRole = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid user ID');
+  }
   const { role } = req.body as z.infer<typeof updateUserRoleSchema>;
 
   const normalizedRole = normalizeRole(role);
@@ -151,10 +162,14 @@ export const updateUserRole = asyncHandler(async (req: Request, res: Response) =
     updates.section = normalizedRole;
   }
 
-  const user = await User.findByIdAndUpdate(id, updates, {
-    returnDocument: 'after',
-    runValidators: true,
-  });
+  const user = await User.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    },
+  );
 
   if (!user) {
     throw ApiError.notFound('User not found');

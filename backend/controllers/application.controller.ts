@@ -134,7 +134,11 @@ export const listApplications = asyncHandler(async (req: Request, res: Response)
     filter.isRailwayWard = req.query.isRailwayWard === 'true';
   }
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
-    const regex = new RegExp(req.query.search.trim(), 'i');
+    const safeSearch = req.query.search
+      .trim()
+      .slice(0, 100)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(safeSearch, 'i');
     filter.$or = [{ fullName: regex }, { email: regex }, { applicationId: regex }, { employeeId: regex }];
   }
 

@@ -20,6 +20,7 @@ export const API_ENDPOINTS = {
   BADGES_REQUEST: '/badges/request',
   BADGES_REQUESTS: '/badges/requests',
   APPLICATIONS: '/applications',
+  DEV_APPLICATIONS: '/dev-applications',
   PATROLS: '/patrols',
   QM_ITEMS: '/quartermaster/items',
   QM_LOANS: '/quartermaster/loans',

@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { uploadBufferToCloudinary } from '../helper/cloudinary.helper';
 import { buildPaginationMeta, parsePagination } from '../helper/pagination.helper';
@@ -56,7 +57,11 @@ export const listEvents = asyncHandler(async (req: Request, res: Response) => {
     filter.startDate = { $gte: start, $lt: end };
   }
   if (typeof req.query.search === 'string' && req.query.search.trim()) {
-    const regex = new RegExp(req.query.search.trim(), 'i');
+    const safeSearch = req.query.search
+      .trim()
+      .slice(0, 100)
+      .replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const regex = new RegExp(safeSearch, 'i');
     filter.$or = [{ title: regex }, { description: regex }, { venue: regex }];
   }
 
@@ -111,17 +116,39 @@ export const createEvent = asyncHandler(async (req: Request, res: Response) => {
 
 export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
-  const updates: Record<string, unknown> = { ...(req.body as z.infer<typeof updateEventSchema>) };
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid event ID');
+  }
+  const input = req.body as z.infer<typeof updateEventSchema>;
+  const updates: Record<string, unknown> = {};
+  if (input.title !== undefined) updates.title = String(input.title);
+  if (input.description !== undefined) updates.description = String(input.description);
+  if (input.section !== undefined) updates.section = String(input.section);
+  if (input.category !== undefined) updates.category = String(input.category);
+  if (input.status !== undefined) updates.status = String(input.status);
+  if (input.startDate !== undefined) updates.startDate = input.startDate;
+  if (input.endDate !== undefined) updates.endDate = input.endDate;
+  if (input.venue !== undefined) updates.venue = String(input.venue);
+  if (input.bannerUrl !== undefined) updates.bannerUrl = String(input.bannerUrl);
+  if (input.maxParticipants !== undefined) updates.maxParticipants = Number(input.maxParticipants);
+  if (input.registrationDeadline !== undefined) updates.registrationDeadline = input.registrationDeadline;
+  if (input.requiresRailwayConcession !== undefined) {
+    updates.requiresRailwayConcession = Boolean(input.requiresRailwayConcession);
+  }
 
   if (req.file) {
     const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'events', 'image');
     updates.bannerUrl = uploaded.url;
   }
 
-  const event = await Event.findByIdAndUpdate(id, updates, {
-    returnDocument: 'after',
-    runValidators: true,
-  });
+  const event = await Event.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    },
+  );
 
   if (!event) {
     throw ApiError.notFound('Event not found');
