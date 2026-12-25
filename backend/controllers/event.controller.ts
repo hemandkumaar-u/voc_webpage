@@ -1,0 +1,212 @@
+import { Request, Response } from 'express';
+import { z } from 'zod';
+import { uploadBufferToCloudinary } from '../helper/cloudinary.helper';
+import { buildPaginationMeta, parsePagination } from '../helper/pagination.helper';
+import { Event } from '../models/event.model';
+import { ApiError } from '../utils/apiError.util';
+import { sendResponse } from '../utils/apiResponse.util';
+import { asyncHandler } from '../utils/asyncHandler.util';
+
+const EVENT_SECTIONS = ['all', 'cub_bulbul', 'scout_guide', 'rover_ranger'] as const;
+const EVENT_CATEGORIES = [
+  'camp',
+  'rally',
+  'railway_service',
+  'training',
+  'meeting',
+  'community_service',
+  'celebration',
+] as const;
+const EVENT_STATUSES = ['upcoming', 'ongoing', 'completed', 'cancelled'] as const;
+
+export const createEventSchema = z.object({
+  title: z.string().trim().min(3).max(160),
+  description: z.string().trim().min(5).max(4000),
+  section: z.enum(EVENT_SECTIONS).optional().default('all'),
+  category: z.enum(EVENT_CATEGORIES),
+  status: z.enum(EVENT_STATUSES).optional().default('upcoming'),
+  startDate: z.coerce.date(),
+  endDate: z.coerce.date().optional(),
+  venue: z.string().trim().min(2).max(200),
+  bannerUrl: z.string().trim().url().optional(),
+  maxParticipants: z.coerce.number().int().positive().optional(),
+  registrationDeadline: z.coerce.date().optional(),
+  requiresRailwayConcession: z.coerce.boolean().optional().default(false),
+});
+
+export const updateEventSchema = createEventSchema.partial();
+
+export const listEvents = asyncHandler(async (req: Request, res: Response) => {
+  const { page, limit, skip } = parsePagination(req.query as Record<string, unknown>);
+  const filter: Record<string, unknown> = {};
+
+  if (typeof req.query.section === 'string' && req.query.section) {
+    filter.section = req.query.section === 'all' ? 'all' : { $in: [req.query.section, 'all'] };
+  }
+  if (typeof req.query.category === 'string' && req.query.category) {
+    filter.category = req.query.category;
+  }
+  if (typeof req.query.status === 'string' && req.query.status) {
+    filter.status = req.query.status;
+  }
+  if (typeof req.query.month === 'string' && /^\d{4}-\d{2}$/.test(req.query.month)) {
+    const [year, month] = req.query.month.split('-').map(Number);
+    const start = new Date(Date.UTC(year, month - 1, 1));
+    const end = new Date(Date.UTC(year, month, 1));
+    filter.startDate = { $gte: start, $lt: end };
+  }
+  if (typeof req.query.search === 'string' && req.query.search.trim()) {
+    const regex = new RegExp(req.query.search.trim(), 'i');
+    filter.$or = [{ title: regex }, { description: regex }, { venue: regex }];
+  }
+
+  const [events, total] = await Promise.all([
+    Event.find(filter)
+      .sort({ startDate: 1 })
+      .skip(skip)
+      .limit(limit)
+      .populate('createdBy', 'name scoutId'),
+    Event.countDocuments(filter),
+  ]);
+
+  sendResponse(
+    res,
+    200,
+    'Events fetched successfully',
+    events,
+    buildPaginationMeta(page, limit, total) as unknown as Record<string, unknown>,
+  );
+});
+
+export const getEventById = asyncHandler(async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const event = await Event.findById(id)
+    .populate('createdBy', 'name scoutId')
+    .populate('registrations.user', 'name scoutId role section');
+
+  if (!event) {
+    throw ApiError.notFound('Event not found');
+  }
+
+  sendResponse(res, 200, 'Event retrieved successfully', event);
+});
+
+export const createEvent = asyncHandler(async (req: Request, res: Response) => {
+  const input = req.body as z.infer<typeof createEventSchema>;
+
+  let bannerUrl = input.bannerUrl;
+  if (req.file) {
+    const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'events', 'image');
+    bannerUrl = uploaded.url;
+  }
+
+  const event = await Event.create({
+    ...input,
+    bannerUrl,
+    createdBy: req.user?.userId,
+  });
+
+  sendResponse(res, 201, 'Event created successfully', event);
+});
+
+export const updateEvent = asyncHandler(async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const updates: Record<string, unknown> = { ...(req.body as z.infer<typeof updateEventSchema>) };
+
+  if (req.file) {
+    const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'events', 'image');
+    updates.bannerUrl = uploaded.url;
+  }
+
+  const event = await Event.findByIdAndUpdate(id, updates, {
+    returnDocument: 'after',
+    runValidators: true,
+  });
+
+  if (!event) {
+    throw ApiError.notFound('Event not found');
+  }
+
+  sendResponse(res, 200, 'Event updated successfully', event);
+});
+
+export const deleteEvent = asyncHandler(async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  const event = await Event.findByIdAndDelete(id);
+  if (!event) {
+    throw ApiError.notFound('Event not found');
+  }
+
+  sendResponse(res, 200, 'Event deleted successfully', null);
+});
+
+export const registerForEvent = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const id = String(req.params.id);
+  const event = await Event.findById(id);
+  if (!event) {
+    throw ApiError.notFound('Event not found');
+  }
+
+  if (event.status === 'cancelled' || event.status === 'completed') {
+    throw ApiError.badRequest(`Registration is closed for ${event.status} events`);
+  }
+
+  if (event.registrationDeadline && new Date() > event.registrationDeadline) {
+    throw ApiError.badRequest('Registration deadline has passed');
+  }
+
+  const existing = event.registrations.find(
+    (entry) => entry.user.toString() === req.user!.userId && entry.status !== 'cancelled',
+  );
+  if (existing) {
+    throw ApiError.conflict('You are already registered for this event');
+  }
+
+  const activeCount = event.registrations.filter((entry) => entry.status !== 'cancelled').length;
+  if (event.maxParticipants && activeCount >= event.maxParticipants) {
+    throw ApiError.badRequest('This event has reached maximum participant capacity');
+  }
+
+  event.registrations.push({
+    user: req.user.userId as unknown as (typeof event.registrations)[number]['user'],
+    registeredAt: new Date(),
+    status: 'registered',
+  });
+  await event.save();
+
+  sendResponse(res, 200, 'Registered for event successfully', {
+    eventId: event._id,
+    registrationCount: activeCount + 1,
+  });
+});
+
+export const unregisterFromEvent = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) {
+    throw ApiError.unauthorized();
+  }
+
+  const id = String(req.params.id);
+  const event = await Event.findById(id);
+  if (!event) {
+    throw ApiError.notFound('Event not found');
+  }
+
+  const index = event.registrations.findIndex(
+    (entry) => entry.user.toString() === req.user!.userId,
+  );
+  if (index === -1) {
+    throw ApiError.notFound('You are not registered for this event');
+  }
+
+  event.registrations.splice(index, 1);
+  await event.save();
+
+  sendResponse(res, 200, 'Event registration cancelled successfully', {
+    eventId: event._id,
+    registrationCount: event.registrations.filter((entry) => entry.status !== 'cancelled').length,
+  });
+});
