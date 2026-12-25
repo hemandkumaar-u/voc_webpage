@@ -13,6 +13,13 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().optional().default(''),
   CLOUDINARY_API_KEY: z.string().optional().default(''),
   CLOUDINARY_API_SECRET: z.string().optional().default(''),
+  GOOGLE_CLIENT_ID: z.string().optional().default(''),
+  GOOGLE_CLIENT_SECRET: z.string().optional().default(''),
+  GOOGLE_REDIRECT_URI: z
+    .string()
+    .optional()
+    .default('http://localhost:5173/api/v1/auth/google/callback'),
+  FRONTEND_URL: z.string().optional().default('http://localhost:5173'),
 });
 
 const parsed = envSchema.safeParse(process.env);
