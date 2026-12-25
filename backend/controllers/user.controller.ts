@@ -42,17 +42,32 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
     throw ApiError.unauthorized();
   }
 
-  const updates: Record<string, unknown> = { ...(req.body as z.infer<typeof updateProfileSchema>) };
+  const input = req.body as z.infer<typeof updateProfileSchema>;
+  const updates: Record<string, unknown> = {};
+  if (input.name !== undefined) updates.name = String(input.name);
+  if (input.phone !== undefined) updates.phone = String(input.phone);
+  if (input.dob !== undefined) updates.dob = input.dob;
+  if (input.gender !== undefined) updates.gender = String(input.gender);
+  if (input.guardianName !== undefined) updates.guardianName = String(input.guardianName);
+  if (input.guardianPhone !== undefined) updates.guardianPhone = String(input.guardianPhone);
+  if (input.address !== undefined) updates.address = String(input.address);
+  if (input.employeeId !== undefined) updates.employeeId = String(input.employeeId);
+  if (input.department !== undefined) updates.department = String(input.department);
+  if (input.isRailwayWard !== undefined) updates.isRailwayWard = Boolean(input.isRailwayWard);
 
   if (req.file) {
     const uploaded = await uploadBufferToCloudinary(req.file.buffer, 'avatars', 'image');
     updates.avatarUrl = uploaded.url;
   }
 
-  const user = await User.findByIdAndUpdate(req.user.userId, updates, {
-    returnDocument: 'after',
-    runValidators: true,
-  }).populate('patrol', 'name section motto points');
+  const user = await User.findByIdAndUpdate(
+    req.user.userId,
+    { $set: updates },
+    {
+      returnDocument: 'after',
+      runValidators: true,
+    },
+  ).populate('patrol', 'name section motto points');
 
   if (!user) {
     throw ApiError.notFound('User not found');

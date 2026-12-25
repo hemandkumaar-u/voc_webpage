@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { deleteFromCloudinary, uploadBufferToCloudinary } from '../helper/cloudinary.helper';
 import { buildPaginationMeta, parsePagination } from '../helper/pagination.helper';
@@ -137,14 +138,20 @@ export const uploadGalleryItem = asyncHandler(async (req: Request, res: Response
 
 export const approveGalleryItem = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid gallery item ID');
+  }
   const { approved } = (req.body as z.infer<typeof approveGallerySchema>) ?? { approved: true };
+  const isApproved = Boolean(approved);
 
   const item = await Gallery.findByIdAndUpdate(
     id,
     {
-      approved,
-      approvedBy: approved ? req.user?.userId : undefined,
-      approvedAt: approved ? new Date() : undefined,
+      $set: {
+        approved: isApproved,
+        approvedBy: isApproved ? req.user?.userId : undefined,
+        approvedAt: isApproved ? new Date() : undefined,
+      },
     },
     { returnDocument: 'after' },
   );

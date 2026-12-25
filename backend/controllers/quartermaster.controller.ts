@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import mongoose from 'mongoose';
 import { z } from 'zod';
 import { generateLoanId } from '../helper/idGenerator.helper';
 import { buildPaginationMeta, parsePagination } from '../helper/pagination.helper';
@@ -76,7 +77,10 @@ export const requestLoan = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const input = req.body as z.infer<typeof createLoanSchema>;
-  const item = await EquipmentItem.findById(input.item);
+  if (!mongoose.isValidObjectId(input.item)) {
+    throw ApiError.badRequest('Invalid equipment item ID');
+  }
+  const item = await EquipmentItem.findOne({ _id: { $eq: String(input.item) } });
   if (!item) {
     throw ApiError.notFound('Equipment item not found');
   }

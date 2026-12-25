@@ -225,7 +225,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
       ctaTitle: 'Are you an ICF Scout, Rover, or Alumni into Coding? Join the Team!',
       ctaSubtitle:
         'We welcome contributions in React, TypeScript, Node.js, UI/UX design, content, and testing.',
-      ctaGithubUrl: 'https://github.com',
+      ctaGithubUrl: 'https://github.com/hemandkumaar-u/voc_webpage',
       ctaPrimaryLabel: 'Join the Dev Team',
     },
     images: {

@@ -62,7 +62,10 @@ async function resolveUserName(
   if (!userId) {
     return {};
   }
-  const user = await User.findById(userId).select('name scoutId role');
+  if (!mongoose.isValidObjectId(userId)) {
+    throw ApiError.badRequest('Invalid user ID');
+  }
+  const user = await User.findOne({ _id: { $eq: String(userId) } }).select('name scoutId role');
   if (!user) {
     throw ApiError.badRequest(`Referenced user not found: ${userId}`);
   }
@@ -181,7 +184,7 @@ export const getPatrolById = asyncHandler(async (req: Request, res: Response) =>
 
 export const createPatrol = asyncHandler(async (req: Request, res: Response) => {
   const input = req.body as z.infer<typeof createPatrolSchema>;
-  const existing = await Patrol.findOne({ name: input.name });
+  const existing = await Patrol.findOne({ name: { $eq: String(input.name) } });
   if (existing) {
     throw ApiError.conflict(`Patrol "${input.name}" already exists`);
   }

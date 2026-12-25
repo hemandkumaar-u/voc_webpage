@@ -40,7 +40,7 @@ async function bootstrap(): Promise<void> {
   await connectDB();
 
   const server = app.listen(env.PORT, () => {
-    console.log(`VOC Scout Group API running on port ${env.PORT} (${env.NODE_ENV})`);
+    console.log('VOC Scout Group API server started.');
   });
 
   const shutdown = async (signal: string): Promise<void> => {

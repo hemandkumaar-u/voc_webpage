@@ -38,7 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return null;
     }
   });
-  const [loading, setLoading] = useState<boolean>(Boolean(getLocalStorageItem(STORAGE_KEYS.TOKEN)));
+  const [loading, setLoading] = useState<boolean>(true);
 
   const persistSession = useCallback((nextToken: string, nextUser: UserProfile) => {
     setToken(nextToken);
@@ -60,15 +60,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [clearLocalSession]);
 
   const refreshUser = useCallback(async () => {
-    const currentToken = getLocalStorageItem(STORAGE_KEYS.TOKEN);
     try {
       const profile = await authService.getMe();
       setUser(profile);
       setLocalStorageItem(STORAGE_KEYS.USER, JSON.stringify(profile));
     } catch {
-      if (currentToken) {
-        clearLocalSession();
-      }
+      clearLocalSession();
     } finally {
       setLoading(false);
     }

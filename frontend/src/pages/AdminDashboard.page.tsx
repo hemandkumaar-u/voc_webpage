@@ -14,6 +14,7 @@ import { announcementService } from '../services/announcement.service';
 import { extractApiErrorMessage } from '../services/api.service';
 import { applicationService } from '../services/application.service';
 import { badgeService } from '../services/badge.service';
+import { devApplicationService } from '../services/devApplication.service';
 import { eventService } from '../services/event.service';
 import { galleryService } from '../services/gallery.service';
 import { patrolService } from '../services/patrol.service';
@@ -27,6 +28,7 @@ import type {
   AnnouncementItem,
   ApplicationItem,
   BadgeRequestItem,
+  DevApplicationItem,
   EquipmentLoanItem,
   EventItem,
   GalleryItem,
@@ -97,6 +99,7 @@ export function AdminDashboardPage() {
   const [loans, setLoans] = useState<EquipmentLoanItem[]>([]);
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [team, setTeam] = useState<TeamMemberItem[]>([]);
+  const [devApplications, setDevApplications] = useState<DevApplicationItem[]>([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
@@ -205,7 +208,12 @@ export function AdminDashboardPage() {
       } else if (tab === 'announcements') {
         setAnnouncements(await announcementService.listAll());
       } else if (tab === 'team') {
-        setTeam(await teamService.list());
+        const [members, devApps] = await Promise.all([
+          teamService.list(),
+          devApplicationService.list({ limit: 100 }),
+        ]);
+        setTeam(members);
+        setDevApplications(devApps);
       }
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Failed to load dashboard data'));
@@ -232,6 +240,25 @@ export function AdminDashboardPage() {
       await loadTabData('applications');
     } catch (err) {
       setError(extractApiErrorMessage(err));
+    }
+  };
+
+  const handleDevApplicationDecision = async (
+    id: string,
+    status: 'approved' | 'rejected',
+    addToTeam = false,
+  ) => {
+    try {
+      setError('');
+      const res = await devApplicationService.updateStatus(id, { status, addToTeam });
+      setMessage(
+        res.provisionedMember
+          ? `Approved and added ${res.provisionedMember.name} to the Tech Team page.`
+          : `Dev team application marked as ${status}.`,
+      );
+      await loadTabData('team');
+    } catch (err) {
+      setError(extractApiErrorMessage(err, 'Failed to update dev team application'));
     }
   };
 
@@ -1531,6 +1558,138 @@ export function AdminDashboardPage() {
                 </button>
               </form>
             )}
+
+            <div className="card card-padded stack-md">
+              <div className="flex-between">
+                <h2 style={{ color: 'var(--color-navy)', fontSize: 'var(--text-lg)' }}>
+                  Dev Team Applications ({devApplications.length})
+                </h2>
+                <span className="badge-pill badge-neutral">
+                  Pending: {devApplications.filter((a) => a.status === 'pending').length}
+                </span>
+              </div>
+              {devApplications.length === 0 ? (
+                <p className="form-hint">No dev team applications yet. Share <code>/join-dev-team</code> with interested Scouts & alumni.</p>
+              ) : (
+                <div className="table-wrap">
+                  <table className="data-table">
+                    <thead>
+                      <tr>
+                        <th>Ref ID</th>
+                        <th>Applicant</th>
+                        <th>Tracks & Skills</th>
+                        <th>Links</th>
+                        <th>Motivation</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {devApplications.map((app) => (
+                        <tr key={app._id}>
+                          <td><strong>{app.applicationId}</strong></td>
+                          <td>
+                            <div style={{ fontWeight: 600 }}>{app.fullName}</div>
+                            <div className="form-hint">{app.email}</div>
+                            <div className="form-hint">{app.phone}</div>
+                            <div className="form-hint">
+                              {app.scoutStatus.replace('_', ' ')}
+                              {app.scoutIdOrBatch ? ` • ${app.scoutIdOrBatch}` : ''}
+                            </div>
+                          </td>
+                          <td>
+                            <div className="flex-row" style={{ gap: 4 }}>
+                              {app.categories.map((cat) => (
+                                <span key={cat} className="badge-pill badge-neutral">
+                                  {TEAM_CATEGORY_OPTIONS.find((o) => o.value === cat)?.label || cat}
+                                </span>
+                              ))}
+                            </div>
+                            {app.skills.length > 0 && (
+                              <div className="form-hint" style={{ marginTop: 4 }}>
+                                {app.skills.join(', ')}
+                              </div>
+                            )}
+                            {app.availability && (
+                              <div className="form-hint">{app.availability}</div>
+                            )}
+                          </td>
+                          <td>
+                            <div className="flex-row" style={{ gap: 6 }}>
+                              {app.githubUrl && (
+                                <a href={app.githubUrl} target="_blank" rel="noreferrer" className="badge-pill badge-navy">
+                                  GitHub
+                                </a>
+                              )}
+                              {app.linkedinUrl && (
+                                <a href={app.linkedinUrl} target="_blank" rel="noreferrer" className="badge-pill badge-blue">
+                                  LinkedIn
+                                </a>
+                              )}
+                              {app.portfolioUrl && (
+                                <a href={app.portfolioUrl} target="_blank" rel="noreferrer" className="badge-pill badge-neutral">
+                                  Site
+                                </a>
+                              )}
+                              {!app.githubUrl && !app.linkedinUrl && !app.portfolioUrl && (
+                                <span className="form-hint">—</span>
+                              )}
+                            </div>
+                          </td>
+                          <td style={{ maxWidth: 260 }}>
+                            <div style={{ fontSize: 'var(--text-xs)' }}>{app.motivation}</div>
+                            {app.experience && (
+                              <div className="form-hint" style={{ marginTop: 4 }}>
+                                Exp: {app.experience}
+                              </div>
+                            )}
+                          </td>
+                          <td>
+                            <span className={`badge-pill ${getStatusBadgeClass(app.status)}`}>
+                              {app.status}
+                            </span>
+                          </td>
+                          <td>
+                            <div className="flex-row" style={{ gap: 6 }}>
+                              {app.status === 'pending' && (
+                                <>
+                                  <button
+                                    type="button"
+                                    className="btn btn-green btn-sm"
+                                    onClick={() => handleDevApplicationDecision(app._id, 'approved', true)}
+                                  >
+                                    <Check size={13} /> Approve & Add
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-outline btn-sm"
+                                    onClick={() => handleDevApplicationDecision(app._id, 'rejected', false)}
+                                  >
+                                    <X size={13} /> Reject
+                                  </button>
+                                </>
+                              )}
+                              {isAdmin && (
+                                <button
+                                  type="button"
+                                  className="btn btn-danger btn-sm"
+                                  onClick={async () => {
+                                    await devApplicationService.remove(app._id);
+                                    await loadTabData('team');
+                                  }}
+                                >
+                                  <Trash2 size={13} />
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
 
             <div className="table-wrap">
               <table className="data-table">
