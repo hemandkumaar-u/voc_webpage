@@ -1,0 +1,122 @@
+.about-heritage-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.about-heritage-img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border-subtle);
+}
+
+.timeline-desktop {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  position: relative;
+  padding-top: var(--space-2);
+}
+
+.timeline-desktop::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: var(--border-strong);
+}
+
+.timeline-node {
+  position: relative;
+  padding-top: 30px;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 12px;
+  left: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--radius-full);
+  background-color: var(--color-navy);
+  border: 3px solid var(--color-gold);
+}
+
+.timeline-node__year {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  color: var(--color-navy);
+}
+
+.timeline-node__title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  margin-block: 4px;
+}
+
+.timeline-node__desc {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.leader-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.leader-avatar {
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.about-bottom-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (max-width: 1023px) {
+  .about-heritage-grid,
+  .about-bottom-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .timeline-desktop {
+    grid-template-columns: 1fr;
+    padding-left: 24px;
+  }
+
+  .timeline-desktop::before {
+    top: 8px;
+    bottom: 8px;
+    left: 7px;
+    right: auto;
+    width: 2px;
+    height: auto;
+  }
+
+  .timeline-node {
+    padding-top: 0;
+    padding-bottom: 12px;
+  }
+
+  .timeline-dot {
+    top: 4px;
+    left: -24px;
+  }
+}
