@@ -196,10 +196,10 @@ export const updateApplicationStatus = asyncHandler(async (req: Request, res: Re
       application.provisionedUser = existingUser._id;
       application.provisionedScoutId = existingUser.scoutId;
     } else {
-      const scoutId = await generateScoutId();
-      const tempPassword = initialPassword ?? crypto.randomBytes(6).toString('base64url');
       const role: UserRole =
         application.applicantType === 'adult_volunteer' ? 'scouter_leader' : application.section;
+      const scoutId = await generateScoutId(role);
+      const tempPassword = initialPassword ?? crypto.randomBytes(6).toString('base64url');
 
       const user = await User.create({
         scoutId,

@@ -122,7 +122,7 @@ async function resolveOrCreateGoogleUser(
   const assignedRole: UserRole =
     normalizedRole && SELF_REGISTER_ROLES.has(normalizedRole) ? normalizedRole : 'scout_guide';
   const unit = normalizeUnit(role);
-  const scoutId = await generateScoutId();
+  const scoutId = await generateScoutId(assignedRole);
   const randomPassword = crypto.randomBytes(24).toString('base64url');
 
   return User.create({
@@ -259,7 +259,7 @@ export const register = asyncHandler(async (req: Request, res: Response) => {
   }
 
   const unit = normalizeUnit(input.role);
-  const scoutId = await generateScoutId();
+  const scoutId = await generateScoutId(normalizedRole);
   const section: SectionType = normalizedRole as SectionType;
 
   const user = await User.create({
