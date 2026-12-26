@@ -17,7 +17,6 @@ export interface AuthContextValue {
   isAdmin: boolean;
   isLeaderOrAdmin: boolean;
   login: (payload: LoginRequest) => Promise<UserProfile>;
-  loginWithGoogle: (credential: string, role?: string) => Promise<UserProfile>;
   register: (payload: RegisterRequest) => Promise<UserProfile>;
   refreshUser: () => Promise<void>;
   logout: () => void;
@@ -84,15 +83,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [persistSession],
   );
 
-  const loginWithGoogle = useCallback(
-    async (credential: string, role?: string): Promise<UserProfile> => {
-      const result = await authService.googleLogin(credential, role);
-      persistSession(result.token, result.user);
-      return result.user;
-    },
-    [persistSession],
-  );
-
   const register = useCallback(
     async (payload: RegisterRequest): Promise<UserProfile> => {
       const result = await authService.register(payload);
@@ -116,7 +106,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAdmin,
         isLeaderOrAdmin,
         login,
-        loginWithGoogle,
         register,
         refreshUser,
         logout,
