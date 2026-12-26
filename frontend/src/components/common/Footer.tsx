@@ -1,11 +1,12 @@
 import { Link } from 'react-router-dom';
 import { Clock, ExternalLink, Mail, MapPin, Phone } from 'lucide-react';
+import { vocLogo } from '../../assets';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { DynamicImage } from './DynamicImage';
 import './Footer.css';
 
 export function Footer() {
-  const { getText, getImage } = useSiteContent();
+  const { getText } = useSiteContent();
   const address = getText('global', 'footerAddress');
   const mapEmbedUrl = getText('global', 'footerMapEmbedUrl');
   const mapLinkUrl = getText('global', 'footerMapUrl');
@@ -17,7 +18,7 @@ export function Footer() {
           <div>
             <div className="footer-brand">
               <DynamicImage
-                src={getImage('global', 'logoUrl')}
+                src={vocLogo}
                 alt={getText('global', 'brandTitle')}
                 className="footer-brand__logo"
                 square

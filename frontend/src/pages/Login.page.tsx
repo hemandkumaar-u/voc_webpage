@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
+import { loginBackdrop } from '../assets';
 import { DynamicImage } from '../components/common/DynamicImage';
 import { GoogleLoginButton } from '../components/common/GoogleLoginButton';
 import { useAuth } from '../hooks/useAuth';
-import { useSiteContent } from '../hooks/useSiteContent';
 import { extractApiErrorMessage } from '../services/api.service';
 import { ROLE_OPTIONS } from '../utils/constants.util';
 import './Login.css';
@@ -14,7 +14,6 @@ interface LoginPageProps {
 }
 
 export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
-  const { getImage } = useSiteContent();
   const { login, register, isAuthenticated, isLeaderOrAdmin, loading } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -72,10 +71,11 @@ export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
       <div className="auth-scene__bg" aria-hidden="true">
         <div className="auth-stage">
           <DynamicImage
-            src={getImage('global', 'loginBannerUrl')}
+            src={loginBackdrop}
             alt="VOC Scout Group Portal"
             className="auth-scene__bg-img"
             fallbackLabel=""
+            priority
           />
           <svg
             className="auth-stage__fx"

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { vocLogo } from '../../assets';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { DynamicImage } from './DynamicImage';
 import './Preloader.css';
@@ -6,7 +7,7 @@ import './Preloader.css';
 let hasShownPreloader = false;
 
 export function Preloader() {
-  const { getText, getImage } = useSiteContent();
+  const { getText } = useSiteContent();
   const [mounted, setMounted] = useState<boolean>(() => !hasShownPreloader);
   const [leaving, setLeaving] = useState(false);
 
@@ -33,10 +34,11 @@ export function Preloader() {
   return (
     <div className={`preloader ${leaving ? 'preloader--leaving' : ''}`} role="status" aria-label="Loading VOC Scout Group">
       <DynamicImage
-        src={getImage('global', 'preloaderLogoUrl')}
+        src={vocLogo}
         alt={getText('global', 'preloaderTitle')}
         className="preloader__emblem"
         square
+        priority
       />
       <div className="preloader__title">{getText('global', 'preloaderTitle')}</div>
       <div className="preloader__subtitle">{getText('global', 'preloaderSubtitle')}</div>

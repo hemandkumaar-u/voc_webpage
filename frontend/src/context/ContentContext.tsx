@@ -1,5 +1,6 @@
 import { createContext, useCallback, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { vocLogo } from '../assets';
 import { DEFAULT_SITE_CONTENT } from '../config/defaultContent.config';
 import { contentService } from '../services/content.service';
 import { CMS_PAGE_KEYS } from '../types/content.types';
@@ -50,19 +51,15 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   }, [refreshContent]);
 
   useEffect(() => {
-    const logoUrl = content.global?.images.logoUrl;
-    if (!logoUrl) {
-      return;
-    }
     let link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
     if (!link) {
       link = document.createElement('link');
       link.rel = 'icon';
       document.head.appendChild(link);
     }
-    link.type = logoUrl.endsWith('.svg') ? 'image/svg+xml' : 'image/png';
-    link.href = logoUrl;
-  }, [content.global?.images.logoUrl]);
+    link.type = 'image/svg+xml';
+    link.href = vocLogo;
+  }, []);
 
   const getText = useCallback(
     (pageKey: CmsPageKey, fieldKey: string): string => {
@@ -89,7 +86,11 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
-  if (loading) {
+  const isInstantAuthRoute =
+    typeof window !== 'undefined' &&
+    (window.location.pathname === '/login' || window.location.pathname === '/register');
+
+  if (loading && !isInstantAuthRoute) {
     return (
       <div className="content-boot-loader" role="status" aria-label="Loading">
         <div className="content-boot-loader__spinner" />
