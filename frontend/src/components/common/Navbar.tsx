@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import { ChevronDown, LogIn, Menu, X } from 'lucide-react';
+import { vocLogo } from '../../assets';
 import { useAuth } from '../../hooks/useAuth';
 import { useSiteContent } from '../../hooks/useSiteContent';
 import { DynamicImage } from './DynamicImage';
@@ -13,7 +14,7 @@ interface DropdownLink {
 }
 
 export function Navbar() {
-  const { getText, getImage } = useSiteContent();
+  const { getText } = useSiteContent();
   const { isAuthenticated, isLeaderOrAdmin } = useAuth();
   const [openMenu, setOpenMenu] = useState<string | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -100,10 +101,11 @@ export function Navbar() {
         <div className="container site-header__inner">
           <Link to="/" className="brand-link" onClick={closeAll}>
             <DynamicImage
-              src={getImage('global', 'logoUrl')}
+              src={vocLogo}
               alt={getText('global', 'brandTitle')}
               className="brand-link__logo"
               square
+              priority
             />
             <span className="brand-link__text">
               <span className="brand-link__title">{getText('global', 'brandTitle')}</span>

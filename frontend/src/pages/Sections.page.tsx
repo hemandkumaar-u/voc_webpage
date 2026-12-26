@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronDown, Trophy } from 'lucide-react';
+import { cubEmblem, roverEmblem, scoutEmblem } from '../assets';
 import { DynamicImage } from '../components/common/DynamicImage';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import { useSiteContent } from '../hooks/useSiteContent';
@@ -10,7 +11,7 @@ import './Sections.css';
 type FilterTab = 'all' | 'cub_bulbul' | 'scout_guide' | 'rover_ranger';
 
 export function SectionsPage() {
-  const { getText, getImage } = useSiteContent();
+  const { getText } = useSiteContent();
   const [searchParams, setSearchParams] = useSearchParams();
   const isMobile = useMediaQuery('(max-width: 767px)');
   const initialTab = (searchParams.get('tab') as FilterTab) || 'all';
@@ -35,7 +36,7 @@ export function SectionsPage() {
       leader: getText('sections', 'cubLeader'),
       badgeClass: 'badge-blue',
       btnStyle: { backgroundColor: 'var(--color-cub-blue)', color: '#fff' },
-      logoUrl: getImage('sections', 'cubLogoUrl'),
+      logoUrl: cubEmblem,
       pathway: ADVANCEMENT_PATHWAYS.cub_bulbul,
     },
     {
@@ -48,7 +49,7 @@ export function SectionsPage() {
       leader: getText('sections', 'scoutLeader'),
       badgeClass: 'badge-green',
       btnStyle: { backgroundColor: 'var(--color-scout-green)', color: '#fff' },
-      logoUrl: getImage('sections', 'scoutLogoUrl'),
+      logoUrl: scoutEmblem,
       pathway: ADVANCEMENT_PATHWAYS.scout_guide,
     },
     {
@@ -61,7 +62,7 @@ export function SectionsPage() {
       leader: getText('sections', 'roverLeader'),
       badgeClass: 'badge-maroon',
       btnStyle: { backgroundColor: 'var(--color-rover-maroon)', color: '#fff' },
-      logoUrl: getImage('sections', 'roverLogoUrl'),
+      logoUrl: roverEmblem,
       pathway: ADVANCEMENT_PATHWAYS.rover_ranger,
     },
   ];

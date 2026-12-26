@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Award, ChevronRight, Clock, Compass, Tent, Users } from 'lucide-react';
+import { cubEmblem, roverEmblem, scoutEmblem } from '../assets';
 import { DynamicImage } from '../components/common/DynamicImage';
 import { formatDate } from '../helper/formatDate.helper';
 import { useSiteContent } from '../hooks/useSiteContent';
@@ -49,21 +50,21 @@ export function HomePage() {
       key: 'cub_bulbul',
       title: getText('home', 'cubCardTitle'),
       desc: getText('home', 'cubCardDesc'),
-      img: getImage('home', 'cubCardUrl'),
+      img: cubEmblem,
       variant: 'blue',
     },
     {
       key: 'scout_guide',
       title: getText('home', 'scoutCardTitle'),
       desc: getText('home', 'scoutCardDesc'),
-      img: getImage('home', 'scoutCardUrl'),
+      img: scoutEmblem,
       variant: 'green',
     },
     {
       key: 'rover_ranger',
       title: getText('home', 'roverCardTitle'),
       desc: getText('home', 'roverCardDesc'),
-      img: getImage('home', 'roverCardUrl'),
+      img: roverEmblem,
       variant: 'maroon',
     },
   ];
@@ -79,6 +80,7 @@ export function HomePage() {
             src={getImage('home', 'heroBannerUrl')}
             alt={getText('home', 'heroTitle')}
             className="home-hero__bg-img"
+            priority
           />
         </div>
         <div className="home-hero__wave-scrim" aria-hidden="true" />

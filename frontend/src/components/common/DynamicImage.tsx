@@ -7,6 +7,7 @@ interface DynamicImageProps {
   className?: string;
   fallbackLabel?: string;
   square?: boolean;
+  priority?: boolean;
 }
 
 export function DynamicImage({
@@ -15,6 +16,7 @@ export function DynamicImage({
   className = '',
   fallbackLabel,
   square = false,
+  priority = false,
 }: DynamicImageProps) {
   const [failed, setFailed] = useState(false);
 
@@ -40,7 +42,9 @@ export function DynamicImage({
       src={src}
       alt={alt}
       className={className}
-      loading="lazy"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      decoding={priority ? 'sync' : 'async'}
       onError={() => setFailed(true)}
     />
   );
