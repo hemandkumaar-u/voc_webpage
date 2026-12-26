@@ -72,18 +72,19 @@ export const submitApplication = asyncHandler(async (req: Request, res: Response
   let photoUrl: string | undefined;
   let dobProofUrl: string | undefined;
 
-  if (files?.photo?.[0]) {
+  if (files?.photo?.[0] && files.photo[0].buffer.length > 0) {
     const uploaded = await uploadBufferToCloudinary(files.photo[0].buffer, 'applications/photos', 'image');
     photoUrl = uploaded.url;
   }
 
-  if (files?.dobProof?.[0]) {
+  if (files?.dobProof?.[0] && files.dobProof[0].buffer.length > 0) {
     const mime = files.dobProof[0].mimetype;
     const resourceType = mime === 'application/pdf' ? 'raw' : 'image';
     const uploaded = await uploadBufferToCloudinary(
       files.dobProof[0].buffer,
       'applications/dob-proofs',
       resourceType,
+      true,
     );
     dobProofUrl = uploaded.url;
   }

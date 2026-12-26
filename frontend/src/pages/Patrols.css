@@ -1,0 +1,27 @@
+.patrol-rank {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: var(--text-sm);
+  background-color: var(--bg-muted);
+  color: var(--color-navy);
+}
+
+.patrol-rank--1 {
+  background-color: var(--color-gold-light);
+  color: var(--color-gold-dark);
+}
+
+.patrol-rank--2 {
+  background-color: #e2e8f0;
+  color: #334155;
+}
+
+.patrol-rank--3 {
+  background-color: #ffedd5;
+  color: #9a3412;
+}

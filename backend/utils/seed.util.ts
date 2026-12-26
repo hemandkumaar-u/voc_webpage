@@ -6,17 +6,25 @@ import { Patrol } from '../models/patrol.model';
 import { TeamMember } from '../models/teamMember.model';
 import { User } from '../models/user.model';
 
+function requireSeedPassword(envKey: string): string {
+  const value = process.env[envKey];
+  if (!value || value.length < 10) {
+    throw new Error(`Missing or weak ${envKey} environment variable (minimum 10 characters required).`);
+  }
+  return value;
+}
+
 async function seed(): Promise<void> {
   await connectDB();
 
   const adminEmail = 'admin@vocscouts-icf.org';
-  let admin = await User.findOne({ email: adminEmail });
+  let admin = await User.findOne({ email: { $eq: adminEmail } });
   if (!admin) {
     admin = await User.create({
       scoutId: 'VOC-ADMIN-001',
       name: 'VOC Group Admin',
       email: adminEmail,
-      password: process.env.SEED_ADMIN_PASSWORD || 'Admin@1234',
+      password: requireSeedPassword('SEED_ADMIN_PASSWORD'),
       role: 'admin',
       unit: 'admin',
       rank: 'Admin',
@@ -28,13 +36,13 @@ async function seed(): Promise<void> {
   }
 
   const groupAdminEmail = 'vocsgicfsrly@gmail.com';
-  const existingGroupAdmin = await User.findOne({ email: groupAdminEmail });
+  const existingGroupAdmin = await User.findOne({ email: { $eq: groupAdminEmail } });
   if (!existingGroupAdmin) {
     const groupAdmin = await User.create({
       scoutId: 'VOC-ADMIN',
       name: 'VOC Scout Group Admin',
       email: groupAdminEmail,
-      password: process.env.SEED_GROUP_ADMIN_PASSWORD || 'Admin@1234',
+      password: requireSeedPassword('SEED_GROUP_ADMIN_PASSWORD'),
       role: 'admin',
       unit: 'admin',
       rank: 'Admin',
@@ -43,25 +51,16 @@ async function seed(): Promise<void> {
       department: 'Southern Railway - ICF District',
     });
     console.log(`Created admin account: ${groupAdmin.email} (${groupAdmin.scoutId})`);
-  } else {
-    existingGroupAdmin.scoutId = 'VOC-ADMIN';
-    existingGroupAdmin.role = 'admin';
-    existingGroupAdmin.unit = 'admin';
-    existingGroupAdmin.rank = 'Admin';
-    existingGroupAdmin.isActive = true;
-    existingGroupAdmin.password = process.env.SEED_GROUP_ADMIN_PASSWORD || 'Admin@1234';
-    await existingGroupAdmin.save();
-    console.log(`Updated admin account: ${existingGroupAdmin.email} (${existingGroupAdmin.scoutId})`);
   }
 
   const leaderEmail = 'leader@vocscouts-icf.org';
-  const existingLeader = await User.findOne({ email: leaderEmail });
+  const existingLeader = await User.findOne({ email: { $eq: leaderEmail } });
   if (!existingLeader) {
     await User.create({
       scoutId: 'VOC-LEADER-001',
       name: 'Smt. S. Prema',
       email: leaderEmail,
-      password: process.env.SEED_LEADER_PASSWORD || 'Leader@1234',
+      password: requireSeedPassword('SEED_LEADER_PASSWORD'),
       role: 'scouter_leader',
       unit: 'leader',
       rank: 'Scout Leader / Guide Captain',

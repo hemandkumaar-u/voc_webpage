@@ -1,7 +1,7 @@
 import { Request, Response } from 'express';
 import { z } from 'zod';
 import { uploadBufferToCloudinary } from '../helper/cloudinary.helper';
-import { User } from '../models/user.model';
+import { Session, User } from '../models/user.model';
 import { ApiError } from '../utils/apiError.util';
 import { sendResponse } from '../utils/apiResponse.util';
 import { asyncHandler } from '../utils/asyncHandler.util';
@@ -98,6 +98,15 @@ export const changePassword = asyncHandler(async (req: Request, res: Response) =
 
   user.password = newPassword;
   await user.save();
+
+  await Session.updateMany(
+    {
+      user: req.user.userId,
+      sessionId: { $ne: req.user.sessionId },
+      isActive: true,
+    },
+    { $set: { isActive: false } },
+  );
 
   sendResponse(res, 200, 'Password updated successfully', null);
 });

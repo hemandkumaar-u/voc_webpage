@@ -94,7 +94,13 @@ async function resolveOrCreateGoogleUser(
 
   const email = payload.email.toLowerCase();
   const googleId = payload.sub;
-  let user = await User.findOne({ $or: [{ googleId }, { email }] });
+  let user = await User.findOne({ googleId: { $eq: String(googleId) } });
+  if (!user) {
+    user = await User.findOne({ email: { $eq: String(email) } });
+    if (user && user.googleId && user.googleId !== googleId) {
+      throw ApiError.forbidden('This email is already linked to a different Google account');
+    }
+  }
 
   if (user) {
     if (!user.isActive) {
