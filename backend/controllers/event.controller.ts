@@ -85,9 +85,19 @@ export const listEvents = asyncHandler(async (req: Request, res: Response) => {
 
 export const getEventById = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
-  const event = await Event.findById(id)
-    .populate('createdBy', 'name scoutId')
-    .populate('registrations.user', 'name scoutId role section');
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid event ID');
+  }
+  const canViewRoster =
+    req.user?.role === 'admin' || req.user?.role === 'scouter_leader';
+
+  const query = Event.findById(id).populate('createdBy', 'name scoutId');
+  if (canViewRoster) {
+    query.populate('registrations.user', 'name scoutId role section');
+  } else {
+    query.select('-registrations');
+  }
+  const event = await query;
 
   if (!event) {
     throw ApiError.notFound('Event not found');
@@ -173,41 +183,93 @@ export const registerForEvent = asyncHandler(async (req: Request, res: Response)
   }
 
   const id = String(req.params.id);
-  const event = await Event.findById(id);
-  if (!event) {
-    throw ApiError.notFound('Event not found');
+  if (!mongoose.isValidObjectId(id)) {
+    throw ApiError.badRequest('Invalid event ID');
   }
 
-  if (event.status === 'cancelled' || event.status === 'completed') {
-    throw ApiError.badRequest(`Registration is closed for ${event.status} events`);
-  }
-
-  if (event.registrationDeadline && new Date() > event.registrationDeadline) {
-    throw ApiError.badRequest('Registration deadline has passed');
-  }
-
-  const existing = event.registrations.find(
-    (entry) => entry.user.toString() === req.user!.userId && entry.status !== 'cancelled',
+  const now = new Date();
+  const userObjectId = new mongoose.Types.ObjectId(req.user.userId);
+  const updated = await Event.findOneAndUpdate(
+    {
+      _id: id,
+      status: { $nin: ['cancelled', 'completed'] },
+      $and: [
+        {
+          $or: [
+            { registrationDeadline: { $exists: false } },
+            { registrationDeadline: null },
+            { registrationDeadline: { $gte: now } },
+          ],
+        },
+        {
+          registrations: {
+            $not: {
+              $elemMatch: {
+                user: userObjectId,
+                status: { $ne: 'cancelled' },
+              },
+            },
+          },
+        },
+        {
+          $expr: {
+            $or: [
+              { $eq: [{ $ifNull: ['$maxParticipants', null] }, null] },
+              {
+                $lt: [
+                  {
+                    $size: {
+                      $filter: {
+                        input: { $ifNull: ['$registrations', []] },
+                        as: 'r',
+                        cond: { $ne: ['$$r.status', 'cancelled'] },
+                      },
+                    },
+                  },
+                  '$maxParticipants',
+                ],
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      $push: {
+        registrations: {
+          user: userObjectId,
+          registeredAt: now,
+          status: 'registered',
+        },
+      },
+    },
+    { returnDocument: 'after' },
   );
-  if (existing) {
-    throw ApiError.conflict('You are already registered for this event');
-  }
 
-  const activeCount = event.registrations.filter((entry) => entry.status !== 'cancelled').length;
-  if (event.maxParticipants && activeCount >= event.maxParticipants) {
+  if (!updated) {
+    const existing = await Event.findById(id).select('status registrationDeadline maxParticipants registrations');
+    if (!existing) {
+      throw ApiError.notFound('Event not found');
+    }
+    if (existing.status === 'cancelled' || existing.status === 'completed') {
+      throw ApiError.badRequest(`Registration is closed for ${existing.status} events`);
+    }
+    if (existing.registrationDeadline && now > existing.registrationDeadline) {
+      throw ApiError.badRequest('Registration deadline has passed');
+    }
+    const alreadyRegistered = existing.registrations.some(
+      (entry) => entry.user.toString() === req.user!.userId && entry.status !== 'cancelled',
+    );
+    if (alreadyRegistered) {
+      throw ApiError.conflict('You are already registered for this event');
+    }
     throw ApiError.badRequest('This event has reached maximum participant capacity');
   }
 
-  event.registrations.push({
-    user: req.user.userId as unknown as (typeof event.registrations)[number]['user'],
-    registeredAt: new Date(),
-    status: 'registered',
-  });
-  await event.save();
-
+  const registrationCount = updated.registrations.filter((entry) => entry.status !== 'cancelled').length;
   sendResponse(res, 200, 'Registered for event successfully', {
-    eventId: event._id,
-    registrationCount: activeCount + 1,
+    eventId: updated._id,
+    registrationCount,
   });
 });
 

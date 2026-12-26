@@ -4,6 +4,7 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import { connectDB, disconnectDB } from './config/db.config';
 import { env } from './config/env.config';
+import { verifySameOrigin } from './middleware/auth.middleware';
 import { errorMiddleware, notFoundMiddleware } from './middleware/error.middleware';
 import rootRouter from './routes/index.route';
 
@@ -16,8 +17,8 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json({ limit: '2mb' }));
-app.use(express.urlencoded({ extended: true, limit: '2mb' }));
+app.use(express.json({ limit: '1mb' }));
+app.use(express.urlencoded({ extended: true, limit: '1mb' }));
 
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -31,7 +32,7 @@ const apiLimiter = rateLimit({
   },
 });
 
-app.use('/api/', apiLimiter, rootRouter);
+app.use('/api/', apiLimiter, verifySameOrigin, rootRouter);
 
 app.use(notFoundMiddleware);
 app.use(errorMiddleware);

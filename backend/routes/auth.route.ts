@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   googleLogin,
   googleLoginSchema,
@@ -20,23 +21,48 @@ import {
   updateProfile,
   updateProfileSchema,
 } from '../controllers/user.controller';
-import { authMiddleware } from '../middleware/auth.middleware';
+import { authMiddleware, verifySameOrigin } from '../middleware/auth.middleware';
 import { uploadSingleImage } from '../middleware/upload.middleware';
 import { validate } from '../middleware/validate.middleware';
 
 const router = Router();
 
-router.post('/register', validate(registerSchema), register);
-router.post('/login', validate(loginSchema), login);
-router.get('/google', startGoogleOAuth);
-router.get('/google/callback', googleOAuthCallback);
-router.post('/google', validate(googleLoginSchema), googleLogin);
-router.post('/logout', authMiddleware, logout);
-router.post('/logout-all', authMiddleware, logoutAll);
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts, please try again later.',
+    data: null,
+  },
+});
+
+router.post('/register', authLimiter, validate(registerSchema), register);
+router.post('/login', authLimiter, validate(loginSchema), login);
+router.get('/google', authLimiter, startGoogleOAuth);
+router.get('/google/callback', authLimiter, googleOAuthCallback);
+router.post('/google', authLimiter, validate(googleLoginSchema), googleLogin);
+router.post('/logout', verifySameOrigin, authMiddleware, logout);
+router.post('/logout-all', verifySameOrigin, authMiddleware, logoutAll);
 router.get('/sessions', authMiddleware, listSessions);
-router.delete('/sessions/:sessionId', authMiddleware, revokeSession);
+router.delete('/sessions/:sessionId', verifySameOrigin, authMiddleware, revokeSession);
 router.get('/me', authMiddleware, getMe);
-router.patch('/profile', authMiddleware, uploadSingleImage, validate(updateProfileSchema), updateProfile);
-router.patch('/change-password', authMiddleware, validate(changePasswordSchema), changePassword);
+router.patch(
+  '/profile',
+  verifySameOrigin,
+  authMiddleware,
+  uploadSingleImage,
+  validate(updateProfileSchema),
+  updateProfile,
+);
+router.patch(
+  '/change-password',
+  verifySameOrigin,
+  authMiddleware,
+  validate(changePasswordSchema),
+  changePassword,
+);
 
 export default router;

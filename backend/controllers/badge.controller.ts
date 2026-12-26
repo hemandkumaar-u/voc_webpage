@@ -97,6 +97,7 @@ export const getHonors = asyncHandler(async (req: Request, res: Response) => {
 
   const [honors, total] = await Promise.all([
     BadgeRequest.find(filter)
+      .select('badgeName badgeType stage section awardedDate batchYear isHonor user')
       .sort({ batchYear: -1, awardedDate: -1 })
       .skip(skip)
       .limit(limit)

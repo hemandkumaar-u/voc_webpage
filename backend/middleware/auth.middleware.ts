@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
+import { env } from '../config/env.config';
 import { Session, User } from '../models/user.model';
 import { ApiError } from '../utils/apiError.util';
 import { verifyAccessToken } from '../utils/jwt.util';
@@ -157,4 +158,58 @@ export async function optionalAuthMiddleware(
   }
 
   next();
+}
+
+export function verifySameOrigin(req: Request, _res: Response, next: NextFunction): void {
+  const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
+  if (safeMethods.has(req.method.toUpperCase())) {
+    next();
+    return;
+  }
+
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    next();
+    return;
+  }
+
+  const cookies = parseCookies(req.headers.cookie);
+  if (!cookies[SESSION_COOKIE_NAME]) {
+    next();
+    return;
+  }
+
+  const originHeader =
+    (typeof req.headers.origin === 'string' && req.headers.origin) ||
+    (typeof req.headers.referer === 'string' && req.headers.referer) ||
+    '';
+
+  if (!originHeader) {
+    next();
+    return;
+  }
+
+  const allowedOrigins = new Set<string>([env.FRONTEND_URL.replace(/\/$/, '')]);
+  if (env.CORS_ORIGIN !== '*') {
+    for (const item of env.CORS_ORIGIN.split(',')) {
+      const cleaned = item.trim().replace(/\/$/, '');
+      if (cleaned) {
+        allowedOrigins.add(cleaned);
+      }
+    }
+  }
+
+  try {
+    const requestOrigin = new URL(originHeader).origin;
+    const hostOrigin = `${req.protocol}://${req.get('host') || ''}`;
+    if (allowedOrigins.has(requestOrigin) || requestOrigin === hostOrigin) {
+      next();
+      return;
+    }
+  } catch {
+    next(ApiError.forbidden('Invalid request origin'));
+    return;
+  }
+
+  next(ApiError.forbidden('Cross-origin state-changing request rejected'));
 }

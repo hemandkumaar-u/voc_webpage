@@ -1,0 +1,671 @@
+.auth-scene {
+  position: relative;
+  min-height: calc(100vh - var(--header-height));
+  background-color: #0b1e36;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  overflow: hidden;
+  padding: var(--space-5) var(--space-4);
+}
+
+.auth-scene__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.auth-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  animation: sceneBreathe 24s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.auth-scene__bg-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+.auth-stage__fx {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+.fx-scout-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: scoutPulse 3.6s ease-in-out infinite;
+}
+
+.fx-orbit-outer {
+  transform-origin: 0 0;
+  animation: spinCW 42s linear infinite;
+}
+
+.fx-orbit-outer-reverse {
+  transform-origin: 0 0;
+  animation: spinCCW 28s linear infinite;
+}
+
+.fx-needle {
+  transform-origin: 0 0;
+  animation: needleSweep 7s ease-in-out infinite;
+}
+
+.fx-spark-star {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starTwinkle 2.8s ease-in-out infinite;
+}
+
+.fx-spark-star--delay {
+  animation-delay: 1.4s;
+}
+
+.fx-trail-line {
+  fill: none;
+  stroke: rgba(254, 240, 138, 0.5);
+  stroke-width: 1.8;
+  stroke-dasharray: 8 12;
+  animation: trailDash 12s linear infinite;
+}
+
+.fx-star {
+  fill: #fef3c7;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: starTwinkle 3.4s ease-in-out infinite;
+}
+
+.fx-star--b {
+  animation-duration: 4.4s;
+  animation-delay: 0.9s;
+}
+
+.fx-star--c {
+  animation-duration: 2.9s;
+  animation-delay: 1.7s;
+}
+
+.fx-fire-halo {
+  mix-blend-mode: screen;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fireGlow 2.1s ease-in-out infinite alternate;
+}
+
+.fx-flame-layer {
+  mix-blend-mode: screen;
+}
+
+.fx-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 88%;
+}
+
+.fx-flame--outer {
+  animation: flameFlicker 0.72s ease-in-out infinite alternate;
+}
+
+.fx-flame--mid {
+  animation: flameFlickerMid 0.54s ease-in-out infinite alternate;
+}
+
+.fx-flame--lick {
+  animation: flameLick 0.64s ease-in-out infinite alternate-reverse;
+}
+
+.fx-flame--inner {
+  animation: flameCorePulse 0.42s ease-in-out infinite alternate;
+}
+
+.fx-ember {
+  fill: #fdba74;
+  animation: emberFloat 2.8s ease-out infinite;
+}
+
+.fx-ember--2 {
+  animation-duration: 3.3s;
+  animation-delay: 0.8s;
+}
+
+.fx-ember--3 {
+  animation-duration: 2.4s;
+  animation-delay: 1.5s;
+}
+
+.fx-ember--4 {
+  animation-duration: 3.8s;
+  animation-delay: 2.1s;
+}
+
+.fx-smoke {
+  fill: rgba(226, 232, 240, 0.16);
+  animation: smokeRise 5.4s ease-out infinite;
+}
+
+.fx-smoke--2 {
+  animation-delay: 2.7s;
+}
+
+.fx-headlight-cone {
+  animation: headlightPulse 2.8s ease-in-out infinite;
+}
+
+.fx-headlight-bulb {
+  animation: bulbPulse 1.8s ease-in-out infinite;
+}
+
+.fx-headlight-bulb--alt {
+  animation-delay: 0.6s;
+}
+
+.fx-rail-streak {
+  fill: none;
+  stroke: rgba(254, 243, 199, 0.52);
+  stroke-width: 2.4;
+  stroke-dasharray: 28 110;
+  animation: railSpeed 2.6s linear infinite;
+}
+
+.fx-window-shimmer {
+  fill: none;
+  stroke: rgba(254, 240, 138, 0.72);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 12 24;
+  animation: windowGlide 3.2s linear infinite;
+}
+
+.fx-train-steam {
+  fill: rgba(226, 232, 240, 0.22);
+  animation: trainSteam 3.6s ease-out infinite;
+}
+
+.fx-train-steam--2 {
+  animation-delay: 1.8s;
+}
+
+@keyframes sceneBreathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.03);
+  }
+}
+
+@keyframes scoutPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.14);
+  }
+}
+
+@keyframes spinCW {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes spinCCW {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes needleSweep {
+  0%,
+  100% {
+    transform: rotate(-10deg);
+  }
+  50% {
+    transform: rotate(10deg);
+  }
+}
+
+@keyframes starTwinkle {
+  0%,
+  100% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes trailDash {
+  to {
+    stroke-dashoffset: -120;
+  }
+}
+
+@keyframes fireGlow {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes flameFlicker {
+  0% {
+    opacity: 0.62;
+    transform: scaleY(0.92) scaleX(1.06) skewX(-3deg);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scaleY(1.12) scaleX(0.95) skewX(3deg);
+  }
+  100% {
+    opacity: 0.74;
+    transform: scaleY(0.98) scaleX(1.03) skewX(-2deg);
+  }
+}
+
+@keyframes flameFlickerMid {
+  0% {
+    opacity: 0.65;
+    transform: scaleY(1.12) skewX(5deg);
+  }
+  100% {
+    opacity: 0.95;
+    transform: scaleY(0.88) skewX(-4deg);
+  }
+}
+
+@keyframes flameLick {
+  0% {
+    opacity: 0.35;
+    transform: translateY(2px) scaleY(0.85) skewX(-5deg);
+  }
+  100% {
+    opacity: 0.8;
+    transform: translateY(-6px) scaleY(1.15) skewX(5deg);
+  }
+}
+
+@keyframes flameCorePulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  100% {
+    opacity: 0.92;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes emberFloat {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0);
+  }
+  20% {
+    opacity: 0.95;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-95px) translateX(16px);
+  }
+}
+
+@keyframes smokeRise {
+  0% {
+    opacity: 0;
+    transform: translateY(0) scale(0.8);
+  }
+  30% {
+    opacity: 0.24;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px) scale(1.8);
+  }
+}
+
+@keyframes headlightPulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes bulbPulse {
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes railSpeed {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 138;
+  }
+}
+
+@keyframes windowGlide {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: -72;
+  }
+}
+
+@keyframes trainSteam {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.7);
+  }
+  30% {
+    opacity: 0.28;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(75px, -36px) scale(1.9);
+  }
+}
+
+@keyframes cardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.auth-scene__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 30, 54, 0.06) 0%,
+    rgba(11, 30, 54, 0.1) 52%,
+    rgba(11, 30, 54, 0.58) 78%,
+    rgba(11, 30, 54, 0.78) 100%
+  );
+}
+
+.auth-scene__inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background-color: #ffffff;
+  border-radius: 20px;
+  padding: 32px 28px;
+  box-shadow: 0 24px 60px rgba(3, 12, 26, 0.42);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  animation: cardEnter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-card__title {
+  font-family: var(--font-heading);
+  font-size: 1.55rem;
+  font-weight: 800;
+  color: #0b1e36;
+  margin-bottom: 2px;
+}
+
+.auth-card__subtitle {
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.auth-mode-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  background-color: #f1f5f9;
+  border-radius: var(--radius-md);
+}
+
+.auth-mode-tab {
+  min-height: 36px;
+  border-radius: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: all var(--transition-fast);
+}
+
+.auth-mode-tab.active {
+  background-color: #ffffff;
+  color: #0b1e36;
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+.auth-password-wrap {
+  position: relative;
+}
+
+.auth-password-wrap .form-input {
+  padding-right: 44px;
+}
+
+.auth-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+}
+
+.auth-password-toggle:hover {
+  background-color: var(--bg-muted);
+  color: var(--color-navy);
+}
+
+.auth-submit-btn {
+  width: 100%;
+  min-height: 46px;
+  background-color: #132d4c;
+  color: #ffffff;
+  font-weight: 700;
+  border-radius: var(--radius-md);
+}
+
+.auth-submit-btn:hover:not(:disabled) {
+  background-color: #1d426e;
+}
+
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-subtle);
+}
+
+.google-btn-unconfigured {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.google-btn-unconfigured:hover {
+  background-color: var(--bg-muted);
+  border-color: var(--color-navy);
+}
+
+.auth-footer-links {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.auth-footer-links a {
+  color: #167347;
+  font-weight: 600;
+}
+
+.auth-footer-links a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 1199px) and (min-width: 961px) {
+  .auth-scene {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .auth-card {
+    max-width: 380px;
+    padding: 26px 24px;
+  }
+}
+
+@media (max-width: 960px) and (min-width: 768px) {
+  .auth-scene {
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+    padding: 310px var(--space-3) var(--space-5);
+    min-height: calc(100vh - var(--header-height));
+  }
+
+  .auth-scene__bg {
+    bottom: auto;
+    height: 390px;
+  }
+
+  .auth-scene__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 30, 54, 0.06) 0%,
+      rgba(11, 30, 54, 0.25) 300px,
+      #0b1e36 378px,
+      #0b1e36 100%
+    );
+  }
+
+  .auth-scene__inner {
+    justify-content: center;
+  }
+
+  .auth-card {
+    max-width: 480px;
+    padding: 32px 28px;
+  }
+}
+
+@media (max-width: 767px) {
+  .auth-scene {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 250px 0 0;
+    min-height: calc(100vh - var(--header-height));
+  }
+
+  .auth-scene__bg {
+    bottom: auto;
+    height: 320px;
+  }
+
+  .auth-scene__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(11, 30, 54, 0.06) 0%,
+      rgba(11, 30, 54, 0.22) 245px,
+      #0b1e36 308px,
+      #0b1e36 100%
+    );
+  }
+
+  .auth-scene__inner {
+    justify-content: stretch;
+  }
+
+  .auth-card {
+    max-width: none;
+    border-radius: 26px 26px 0 0;
+    padding: 28px 20px calc(var(--mobile-nav-height) + 28px);
+    box-shadow: 0 -8px 28px rgba(3, 12, 26, 0.28);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-stage,
+  .auth-card,
+  .auth-stage__fx * {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,43 @@
+.hub-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.hub-card:hover,
+.hub-card.active {
+  border-color: var(--color-navy);
+  box-shadow: var(--shadow-sm);
+}
+
+.hub-card__icon {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--radius-md);
+  background-color: #e8eef5;
+  color: var(--color-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hub-card.active .hub-card__icon {
+  background-color: var(--color-navy);
+  color: var(--text-inverse);
+}
+
+.hub-card h3 {
+  font-size: var(--text-base);
+  color: var(--color-navy);
+}
+
+.hub-card p {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}

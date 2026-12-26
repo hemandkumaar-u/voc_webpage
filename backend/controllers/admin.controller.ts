@@ -138,9 +138,15 @@ export const updateUserStatus = asyncHandler(async (req: Request, res: Response)
 });
 
 export const updateUserRole = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user || req.user.role !== 'admin') {
+    throw ApiError.forbidden('Only administrators can change user roles');
+  }
   const id = String(req.params.id);
   if (!mongoose.isValidObjectId(id)) {
     throw ApiError.badRequest('Invalid user ID');
+  }
+  if (req.user.userId === id) {
+    throw ApiError.badRequest('You cannot change your own role');
   }
   const { role } = req.body as z.infer<typeof updateUserRoleSchema>;
 

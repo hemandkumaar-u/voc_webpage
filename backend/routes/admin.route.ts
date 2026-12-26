@@ -17,7 +17,17 @@ router.use(authMiddleware, roleMiddleware('admin', 'scouter_leader'));
 
 router.get('/stats', getStats);
 router.get('/roster', getRoster);
-router.patch('/users/:id/status', validate(updateUserStatusSchema), updateUserStatus);
-router.patch('/users/:id/role', validate(updateUserRoleSchema), updateUserRole);
+router.patch(
+  '/users/:id/status',
+  roleMiddleware('admin'),
+  validate(updateUserStatusSchema),
+  updateUserStatus,
+);
+router.patch(
+  '/users/:id/role',
+  roleMiddleware('admin'),
+  validate(updateUserRoleSchema),
+  updateUserRole,
+);
 
 export default router;

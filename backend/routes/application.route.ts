@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import rateLimit from 'express-rate-limit';
 import {
   createApplicationSchema,
   getApplicationById,
@@ -14,7 +15,25 @@ import { validate } from '../middleware/validate.middleware';
 
 const router = Router();
 
-router.post('/', uploadApplicationFiles, validate(createApplicationSchema), submitApplication);
+const applicationLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many applications submitted from this IP. Please try again later.',
+    data: null,
+  },
+});
+
+router.post(
+  '/',
+  applicationLimiter,
+  uploadApplicationFiles,
+  validate(createApplicationSchema),
+  submitApplication,
+);
 
 router.use(authMiddleware, roleMiddleware('admin', 'scouter_leader'));
 router.get('/', listApplications);
