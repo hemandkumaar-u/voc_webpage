@@ -9,14 +9,6 @@ export const authService = {
     return res.data.data;
   },
 
-  async googleLogin(credential: string, role?: string): Promise<AuthPayload> {
-    const res = await apiClient.post<ApiResponse<AuthPayload>>(API_ENDPOINTS.AUTH_GOOGLE, {
-      credential,
-      role,
-    });
-    return res.data.data;
-  },
-
   async register(payload: RegisterRequest): Promise<AuthPayload> {
     const res = await apiClient.post<ApiResponse<AuthPayload>>(API_ENDPOINTS.AUTH_REGISTER, payload);
     return res.data.data;

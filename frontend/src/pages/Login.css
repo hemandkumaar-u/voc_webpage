@@ -539,7 +539,7 @@
   background-color: var(--border-subtle);
 }
 
-.google-btn-unconfigured {
+.google-login-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -557,7 +557,7 @@
   transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
-.google-btn-unconfigured:hover {
+.google-login-btn:hover {
   background-color: var(--bg-muted);
   border-color: var(--color-navy);
 }
