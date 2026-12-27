@@ -9,6 +9,7 @@ import { errorMiddleware, notFoundMiddleware } from './middleware/error.middlewa
 import rootRouter from './routes/index.route';
 
 const app = express();
+app.set('trust proxy', 1);
 
 app.use(helmet());
 app.use(
@@ -30,6 +31,15 @@ const apiLimiter = rateLimit({
     message: 'Too many requests, please try again later.',
     data: null,
   },
+});
+
+app.use('/api/', async (_req, _res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.use('/api/', apiLimiter, verifySameOrigin, rootRouter);
@@ -56,7 +66,12 @@ async function bootstrap(): Promise<void> {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-bootstrap().catch((error) => {
-  console.error('Failed to start server:', error);
-  process.exit(1);
-});
+if (!process.env.VERCEL) {
+  bootstrap().catch((error) => {
+    console.error('Failed to start server:', error);
+    process.exit(1);
+  });
+}
+
+export { app };
+export default app;
