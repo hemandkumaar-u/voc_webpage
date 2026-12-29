@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CheckCircle2 } from 'lucide-react';
+import { TurnstileWidget } from '../components/common/TurnstileWidget';
 import { getSectionBadgeClass, getSectionLabel } from '../helper/sectionColor.helper';
 import { useSiteContent } from '../hooks/useSiteContent';
 import { extractApiErrorMessage } from '../services/api.service';
@@ -44,6 +45,9 @@ export function JoinUsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedId, setSubmittedId] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [website, setWebsite] = useState('');
 
   const handleDobChange = (value: string) => {
     setDob(value);
@@ -111,11 +115,18 @@ export function JoinUsPage() {
       if (dobProof) {
         formData.append('dobProof', dobProof);
       }
+      if (turnstileToken) {
+        formData.append('turnstileToken', turnstileToken);
+      }
+      if (website) {
+        formData.append('website', website);
+      }
 
       const result = await applicationService.submit(formData);
       setSubmittedId(result.applicationId);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Failed to submit membership application'));
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
     }
@@ -400,6 +411,12 @@ export function JoinUsPage() {
                           {getText('join', 'consentText')}
                         </span>
                       </label>
+                      <TurnstileWidget
+                        onToken={setTurnstileToken}
+                        resetKey={turnstileResetKey}
+                        honeypotValue={website}
+                        onHoneypotChange={setWebsite}
+                      />
                     </div>
                   )}
 

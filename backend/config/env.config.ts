@@ -20,6 +20,7 @@ const envSchema = z.object({
     .optional()
     .default('http://localhost:5173/api/v1/auth/google/callback'),
   FRONTEND_URL: z.string().optional().default('http://localhost:5173'),
+  TURNSTILE_SECRET_KEY: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);

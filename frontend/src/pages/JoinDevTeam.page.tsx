@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Code2, Cpu, Palette, Users } from 'lucide-react';
+import { TurnstileWidget } from '../components/common/TurnstileWidget';
 import { extractApiErrorMessage } from '../services/api.service';
 import { devApplicationService } from '../services/devApplication.service';
 import type { DevScoutStatus, TeamCategory } from '../types/domain.types';
@@ -31,6 +32,9 @@ export function JoinDevTeamPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [submittedId, setSubmittedId] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [website, setWebsite] = useState('');
 
   const toggleTrack = (track: TeamCategory) => {
     setCategories((prev) =>
@@ -72,10 +76,13 @@ export function JoinDevTeamPage() {
         availability,
         motivation: motivation.trim(),
         experience: experience.trim() || undefined,
+        turnstileToken: turnstileToken || undefined,
+        website: website || undefined,
       });
       setSubmittedId(created.applicationId);
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Failed to submit dev team application'));
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
     }
@@ -321,6 +328,13 @@ export function JoinDevTeamPage() {
                     onChange={(e) => setExperience(e.target.value)}
                   />
                 </div>
+
+                <TurnstileWidget
+                  onToken={setTurnstileToken}
+                  resetKey={turnstileResetKey}
+                  honeypotValue={website}
+                  onHoneypotChange={setWebsite}
+                />
 
                 <div className="flex-row" style={{ gap: 12 }}>
                   <button type="submit" className="btn btn-green" disabled={submitting}>

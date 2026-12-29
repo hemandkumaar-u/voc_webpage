@@ -22,6 +22,7 @@ import {
   updateProfileSchema,
 } from '../controllers/user.controller';
 import { authMiddleware, verifySameOrigin } from '../middleware/auth.middleware';
+import { verifyTurnstile } from '../middleware/turnstile.middleware';
 import { uploadSingleImage } from '../middleware/upload.middleware';
 import { validate } from '../middleware/validate.middleware';
 
@@ -39,8 +40,8 @@ const authLimiter = rateLimit({
   },
 });
 
-router.post('/register', authLimiter, validate(registerSchema), register);
-router.post('/login', authLimiter, validate(loginSchema), login);
+router.post('/register', authLimiter, verifyTurnstile, validate(registerSchema), register);
+router.post('/login', authLimiter, verifyTurnstile, validate(loginSchema), login);
 router.get('/google', authLimiter, startGoogleOAuth);
 router.get('/google/callback', authLimiter, googleOAuthCallback);
 router.post('/google', authLimiter, validate(googleLoginSchema), googleLogin);

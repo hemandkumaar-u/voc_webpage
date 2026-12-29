@@ -17,6 +17,8 @@ export interface DevApplicationPayload {
   availability?: string;
   motivation: string;
   experience?: string;
+  turnstileToken?: string;
+  website?: string;
 }
 
 export const devApplicationService = {

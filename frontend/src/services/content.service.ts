@@ -7,7 +7,6 @@ export const contentService = {
   async getAll(): Promise<Partial<Record<CmsPageKey, CmsPageData>>> {
     const res = await apiClient.get<ApiResponse<Partial<Record<CmsPageKey, CmsPageData>>>>(
       API_ENDPOINTS.CONTENT,
-      { params: { _t: Date.now() } },
     );
     return res.data.data;
   },

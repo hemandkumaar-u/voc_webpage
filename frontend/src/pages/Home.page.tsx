@@ -221,7 +221,7 @@ export function HomePage() {
                     <DynamicImage src={heritageThumb} alt="Heritage" className="home-mini-card__thumb" />
                     <div className="home-mini-card__info">
                       <strong>45+ Years Heritage at ICF</strong>
-                      <small>Est. 1978 • Southern Railway</small>
+                      <small>Est. 1987 • Southern Railway</small>
                     </div>
                   </Link>
                   <Link to="/achievements" className="home-mini-card">

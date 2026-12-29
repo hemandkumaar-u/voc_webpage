@@ -4,6 +4,7 @@ import { Eye, EyeOff } from 'lucide-react';
 import { loginBackdrop } from '../assets';
 import { DynamicImage } from '../components/common/DynamicImage';
 import { GoogleLoginButton } from '../components/common/GoogleLoginButton';
+import { TurnstileWidget } from '../components/common/TurnstileWidget';
 import { useAuth } from '../hooks/useAuth';
 import { extractApiErrorMessage } from '../services/api.service';
 import { ROLE_OPTIONS } from '../utils/constants.util';
@@ -26,6 +27,9 @@ export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
   const [role, setRole] = useState('scout_guide');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [website, setWebsite] = useState('');
 
   useEffect(() => {
     setMode(defaultMode);
@@ -51,8 +55,21 @@ export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
     try {
       const user =
         mode === 'login'
-          ? await login({ identifier: identifier.trim(), password, role })
-          : await register({ name: name.trim(), email: identifier.trim(), password, role });
+          ? await login({
+              identifier: identifier.trim(),
+              password,
+              role,
+              turnstileToken: turnstileToken || undefined,
+              website: website || undefined,
+            })
+          : await register({
+              name: name.trim(),
+              email: identifier.trim(),
+              password,
+              role,
+              turnstileToken: turnstileToken || undefined,
+              website: website || undefined,
+            });
 
       if (user.role === 'admin' || user.role === 'scouter_leader') {
         navigate('/admin');
@@ -61,6 +78,7 @@ export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
       }
     } catch (err) {
       setError(extractApiErrorMessage(err, 'Authentication failed'));
+      setTurnstileResetKey((prev) => prev + 1);
     } finally {
       setSubmitting(false);
     }
@@ -359,6 +377,13 @@ export function LoginPage({ defaultMode = 'login' }: LoginPageProps) {
                 ))}
               </select>
             </div>
+
+            <TurnstileWidget
+              onToken={setTurnstileToken}
+              resetKey={turnstileResetKey}
+              honeypotValue={website}
+              onHoneypotChange={setWebsite}
+            />
 
             <button type="submit" className="btn auth-submit-btn" disabled={submitting}>
               {submitting ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
