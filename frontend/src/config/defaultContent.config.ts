@@ -13,7 +13,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
       loginButtonLabel: 'Portal Login',
       dashboardButtonLabel: 'Dashboard',
       footerAbout:
-        'Building disciplined leaders, serving the Southern Railway community, and upholding the values of the Bharat Scouts & Guides at ICF Perambur since 1978.',
+        'Building disciplined leaders, serving the Southern Railway community, and upholding the values of the Bharat Scouts & Guides at ICF Perambur since 1987.',
       footerAddress: 'Tank Bund Rd, ICF North Colony, Konnur, Chennai, Tamil Nadu 600038',
       footerMapUrl: 'https://www.google.com/maps/search/?api=1&query=13.101135,80.218560',
       footerMapEmbedUrl: 'https://maps.google.com/maps?q=13.101135,80.218560&z=17&output=embed',
@@ -23,7 +23,7 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
       footerCopyright: '© 2026 VOC Scout Group, ICF District, Southern Railway. All rights reserved.',
       navAboutLabel: 'About Us',
       navAbout1Title: 'History & V.O.C. Heritage',
-      navAbout1Desc: 'Our legacy since 1978',
+      navAbout1Desc: 'Our legacy since 1987',
       navAbout2Title: 'Leadership & Scouters',
       navAbout2Desc: 'District & unit leaders',
       navAbout3Title: 'Alumni & Old Scouts Guild',
@@ -64,8 +64,8 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
   },
   home: {
     texts: {
-      heroEyebrow: 'Est. 1978 • ICF District, Southern Railway',
-      heroTitle: 'Building Leaders, Serving the Community since 1978',
+      heroEyebrow: 'Est. 1987 • ICF District, Southern Railway',
+      heroTitle: 'Building Leaders, Serving the Community since 1987',
       heroSubtitle:
         'Integral Coach Factory (ICF) District • Southern Railway • Bharat Scouts & Guides. Nurturing youth through outdoor adventure, pioneering, and selfless service.',
       heroPrimaryCta: 'Explore Sections',
@@ -104,16 +104,16 @@ export const DEFAULT_SITE_CONTENT: SiteContentMap = {
   },
   about: {
     texts: {
-      pageTitle: 'Our History & Heritage: Serving ICF since 1978',
+      pageTitle: 'Our History & Heritage: Serving ICF since 1987',
       pageSubtitle:
         'Honoring freedom fighter V.O. Chidambaranar and our 45+ year legacy within the Integral Coach Factory District, Southern Railway.',
       heritageTitle: 'Heritage & V.O.C. Memorial Tribute',
       heritageBody1:
-        'Founded in 1978 by dedicated Southern Railway Scout Masters at ICF Perambur, the VOC Scout Group honors the spirit of resilience, patriotism, and self-reliance embodied by freedom fighter V.O. Chidambaranar.',
+        'Founded in 1987 by dedicated Southern Railway Scout Masters at ICF Perambur, the VOC Scout Group honors the spirit of resilience, patriotism, and self-reliance embodied by freedom fighter V.O. Chidambaranar.',
       heritageBody2:
         'Over four decades, generations of Cubs, Bulbuls, Scouts, Guides, Rovers, and Rangers have represented ICF District at State and National Jamborees, earned Rashtrapati Awards, and led vital railway station service drives across Chennai.',
       timelineTitle: 'Historical Milestones',
-      m1Year: '1978',
+      m1Year: '1987',
       m1Title: 'Group Founding',
       m1Desc: 'Established by Southern Railway Scout Masters at ICF Perambur with 24 founding scouts.',
       m2Year: '1985',

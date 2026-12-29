@@ -19,6 +19,7 @@ function mapToObject(map?: Map<string, string>): Record<string, string> {
 }
 
 export const getAllContent = asyncHandler(async (_req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   const docs = await SiteContent.find().sort({ pageKey: 1 });
   const payload: Record<string, { texts: Record<string, string>; images: Record<string, string>; updatedAt?: Date }> = {};
 
@@ -34,6 +35,7 @@ export const getAllContent = asyncHandler(async (_req: Request, res: Response) =
 });
 
 export const getPageContent = asyncHandler(async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');
   const pageKey = String(req.params.pageKey).trim().toLowerCase();
   const doc = await SiteContent.findOne({ pageKey });
 

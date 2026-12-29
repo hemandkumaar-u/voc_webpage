@@ -10,6 +10,7 @@ import {
 } from '../controllers/application.controller';
 import { authMiddleware } from '../middleware/auth.middleware';
 import { roleMiddleware } from '../middleware/role.middleware';
+import { verifyTurnstile } from '../middleware/turnstile.middleware';
 import { uploadApplicationFiles } from '../middleware/upload.middleware';
 import { validate } from '../middleware/validate.middleware';
 
@@ -31,6 +32,7 @@ router.post(
   '/',
   applicationLimiter,
   uploadApplicationFiles,
+  verifyTurnstile,
   validate(createApplicationSchema),
   submitApplication,
 );

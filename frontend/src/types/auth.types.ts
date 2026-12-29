@@ -57,6 +57,8 @@ export interface LoginRequest {
   identifier?: string;
   password: string;
   role?: string;
+  turnstileToken?: string;
+  website?: string;
 }
 
 export interface RegisterRequest {
@@ -68,4 +70,6 @@ export interface RegisterRequest {
   isRailwayWard?: boolean;
   employeeId?: string;
   department?: string;
+  turnstileToken?: string;
+  website?: string;
 }
